@@ -27,7 +27,7 @@
 </div></div>
 <header class="entete">
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Voltora, accueil"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x="1" y="1" width="28" height="36" rx="3" fill="#15181D"/><rect x="9" y="7" width="12" height="15" rx="1.5" fill="#F3F1EC"/><rect x="9" y="7" width="12" height="7" rx="1.5" fill="#1C4C9C"/><rect x="6" y="28" width="18" height="3" fill="#E6C014"/><rect x="10" y="28" width="3" height="3" fill="#2F8A3C"/><rect x="17" y="28" width="3" height="3" fill="#2F8A3C"/></svg><span><b>Voltora</b><small>Électricité générale · Tarn</small></span></a>
+    <a class="logo" href="index.html" aria-label="Voltora, accueil"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x="1" y="1" width="28" height="36" rx="3" fill="#15181D" stroke="#4A505A" stroke-width="1.5"/><rect x="9" y="7" width="12" height="15" rx="1.5" fill="#F3F1EC"/><rect x="9" y="7" width="12" height="7" rx="1.5" fill="#1C4C9C"/><rect x="6" y="28" width="18" height="3" fill="#E6C014"/><rect x="10" y="28" width="3" height="3" fill="#2F8A3C"/><rect x="17" y="28" width="3" height="3" fill="#2F8A3C"/></svg><span><b>Voltora</b><small>Électricité générale · Tarn</small></span></a>
     <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span></button>
     <nav class="nav" id="menu" aria-label="Navigation principale">
       <ul><li><a href="index.html" aria-current="page">Accueil</a></li><li><a href="services.html">Prestations</a></li><li><a href="realisations.html">Réalisations</a></li><li><a href="devis.html">Contact</a></li></ul>
@@ -41,25 +41,121 @@
 
 <section class="hero">
   <div class="wrap">
-    <div>
-      <p class="tag">Électricien à Soual · Tarn</p>
+    <div class="hero-texte">
+      <p class="tag tag--clair">Électricien à Soual · Tarn</p>
       <h1>Une installation électrique <em>sûre</em>, posée par quelqu'un qui décroche.</h1>
       <p class="chapo">Dépannage, mise aux normes et rénovation entre Castres, Revel et Puylaurens. Je viens voir, j'explique ce que je trouve, et vous avez un prix ferme avant que je touche au tableau.</p>
       <div class="actions">
-        <a class="btn btn--plein" href="tel:+33639984127"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>06 39 98 41 27</a>
-        <a class="btn btn--ligne" href="devis.html">Demander un devis gratuit</a>
+        <a class="btn btn--jaune" href="tel:+33639984127"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>06 39 98 41 27</a>
+        <a class="btn btn--clair" href="devis.html">Demander un devis gratuit</a>
       </div>
+      <ul class="preuves">
+        <li><b>2 h</b>rappel en cas de panne</li>
+        <li><b>48 h</b>devis écrit, gratuit</li>
+        <li><b>NF C 15-100</b>norme appliquée</li>
+      </ul>
     </div>
-    <div class="hero-visuel">
-      <img src="img/hero.webp" width="1600" height="1200" alt="Électricien vérifiant un tableau électrique au testeur, gants de protection aux mains" fetchpriority="high">
-      <div class="fiche">
-        <dl>
-          <div><dt>Rappel en cas de panne</dt><dd>sous 2 h</dd></div>
-          <div><dt>Devis écrit</dt><dd>gratuit · 48 h</dd></div>
-          <div><dt>Norme appliquée</dt><dd>NF C 15-100</dd></div>
-          <div><dt>Garantie décennale</dt><dd>incluse</dd></div>
-        </dl>
-      </div>
+    <div class="hero-tableau">
+      <svg class="tableau" viewBox="0 0 560 470" role="group" aria-labelledby="tab-t">
+    <title id="tab-t">Tableau électrique animé : le courant arrive, puis chaque circuit est mis sous tension. Cliquez sur un disjoncteur pour le couper.</title>
+    <defs>
+      <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="f"/><feMerge><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect class="fond" x="1" y="1" width="558" height="468" rx="10"/>
+    <text class="meta" x="28" y="36">TABLEAU DE RÉPARTITION · VLT-01</text>
+    <text class="meta" x="532" y="36" text-anchor="end">230 V ~ 50 Hz</text>
+    <rect class="rail" x="140" y="276" width="358" height="8" rx="1"/>
+    <rect class="etiquette" x="140" y="384" width="358" height="28" rx="2"/>
+    <g class="arrivee">
+      <path class="w w-n on" d="M84 50V92"/><path class="w w-ph on" d="M96 50V92"/>
+      <path class="flux flux-in" pathLength="100" d="M96 50V92"/>
+      <text class="meta petit" x="108" y="66">ARRIVÉE</text>
+    </g>
+    <g class="dg" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur général">
+      <path class="w w-n" d="M84 188V206H458"/><path class="w w-ph" d="M96 188V214H470"/>
+      <path class="flux flux-bus" pathLength="100" d="M96 188V214H470"/>
+      <rect class="corps" x="62" y="92" width="56" height="96" rx="3"/>
+      <circle class="voy" cx="90" cy="102" r="3.5"/>
+      <rect class="fente" x="79" y="112" width="22" height="40" rx="3"/>
+      <rect class="lev" x="81" y="132" width="18" height="18" rx="2"/>
+      <g class="arc"><path d="M106 116l7-5M107 122h9M106 128l7 5"/></g>
+      <text class="rep" x="90" y="176">DG</text>
+    </g>
+      <g class="brk" data-i="0" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C1, circuit Lumière">
+        <path class="w w-n" d="M168 206V232"/><path class="w w-ph" d="M180 214V232"/>
+        <path class="w w-n" d="M168 328V380"/><path class="w w-ph" d="M180 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M180 328V380"/>
+        <rect class="corps" x="150" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="174" cy="242" r="3"/>
+        <rect class="fente" x="165" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="167" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M186 256l7-5M187 262h9M186 268l7 5"/></g>
+        <text class="rep" x="174" y="316">C1</text>
+        <text class="etq" x="174" y="401">Lumière</text>
+      </g>
+      <g class="brk" data-i="1" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C2, circuit Prises">
+        <path class="w w-n" d="M226 206V232"/><path class="w w-ph" d="M238 214V232"/>
+        <path class="w w-n" d="M226 328V380"/><path class="w w-ph" d="M238 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M238 328V380"/>
+        <rect class="corps" x="208" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="232" cy="242" r="3"/>
+        <rect class="fente" x="223" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="225" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M244 256l7-5M245 262h9M244 268l7 5"/></g>
+        <text class="rep" x="232" y="316">C2</text>
+        <text class="etq" x="232" y="401">Prises</text>
+      </g>
+      <g class="brk" data-i="2" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C3, circuit Cuisine">
+        <path class="w w-n" d="M284 206V232"/><path class="w w-ph" d="M296 214V232"/>
+        <path class="w w-n" d="M284 328V380"/><path class="w w-ph" d="M296 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M296 328V380"/>
+        <rect class="corps" x="266" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="290" cy="242" r="3"/>
+        <rect class="fente" x="281" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="283" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M302 256l7-5M303 262h9M302 268l7 5"/></g>
+        <text class="rep" x="290" y="316">C3</text>
+        <text class="etq" x="290" y="401">Cuisine</text>
+      </g>
+      <g class="brk" data-i="3" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C4, circuit Chauff.">
+        <path class="w w-n" d="M342 206V232"/><path class="w w-ph" d="M354 214V232"/>
+        <path class="w w-n" d="M342 328V380"/><path class="w w-ph" d="M354 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M354 328V380"/>
+        <rect class="corps" x="324" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="348" cy="242" r="3"/>
+        <rect class="fente" x="339" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="341" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M360 256l7-5M361 262h9M360 268l7 5"/></g>
+        <text class="rep" x="348" y="316">C4</text>
+        <text class="etq" x="348" y="401">Chauff.</text>
+      </g>
+      <g class="brk" data-i="4" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C5, circuit Borne">
+        <path class="w w-n" d="M400 206V232"/><path class="w w-ph" d="M412 214V232"/>
+        <path class="w w-n" d="M400 328V380"/><path class="w w-ph" d="M412 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M412 328V380"/>
+        <rect class="corps" x="382" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="406" cy="242" r="3"/>
+        <rect class="fente" x="397" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="399" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M418 256l7-5M419 262h9M418 268l7 5"/></g>
+        <text class="rep" x="406" y="316">C5</text>
+        <text class="etq" x="406" y="401">Borne</text>
+      </g>
+      <g class="brk" data-i="5" role="switch" aria-checked="false" tabindex="0" aria-label="Disjoncteur C6, circuit Volets">
+        <path class="w w-n" d="M458 206V232"/><path class="w w-ph" d="M470 214V232"/>
+        <path class="w w-n" d="M458 328V380"/><path class="w w-ph" d="M470 328V380"/>
+        <path class="flux flux-out" pathLength="100" d="M470 328V380"/>
+        <rect class="corps" x="440" y="232" width="48" height="96" rx="3"/>
+        <circle class="voy" cx="464" cy="242" r="3"/>
+        <rect class="fente" x="455" y="252" width="18" height="36" rx="2.5"/>
+        <rect class="lev" x="457" y="270" width="14" height="16" rx="2"/>
+        <g class="arc"><path d="M476 256l7-5M477 262h9M476 268l7 5"/></g>
+        <text class="rep" x="464" y="316">C6</text>
+        <text class="etq" x="464" y="401">Volets</text>
+      </g>
+    <text class="meta" x="28" y="448">Cliquez sur un disjoncteur pour le couper</text>
+    <text class="meta etat" x="532" y="448" text-anchor="end">hors tension</text>
+  </svg>
     </div>
   </div>
 </section>
@@ -71,37 +167,37 @@
       <p class="chapo">Prix TTC indicatifs, hors déplacement. Le devis précise toujours le matériel posé, la marque et le temps passé.</p>
     </div>
     <div class="circuits apparait">
-    <a class="circuit" href="services.html#depannage">
+    <a class="circuit" href="services.html#depannage" style="--i:0">
       <span class="num">C1</span>
       <h3>Dépannage et recherche de panne</h3>
       <p>Disjoncteur qui saute, prises mortes, odeur de chaud : je trouve la cause avant de changer quoi que ce soit.</p>
       <span class="prix"><span>à partir de</span>90 €</span>
     </a>
-    <a class="circuit" href="services.html#normes">
+    <a class="circuit" href="services.html#normes" style="--i:1">
       <span class="num">C2</span>
       <h3>Mise aux normes NF C 15-100</h3>
       <p>Tableau, terre, différentiels 30 mA, liaisons équipotentielles. Pour vendre, louer ou dormir tranquille.</p>
       <span class="prix"><span>à partir de</span>650 €</span>
     </a>
-    <a class="circuit" href="services.html#renovation">
+    <a class="circuit" href="services.html#renovation" style="--i:2">
       <span class="num">C3</span>
       <h3>Rénovation complète</h3>
       <p>Maison ancienne, plancher ouvert, cloisons neuves : refaire l'installation pièce par pièce, attestation Consuel à la clé.</p>
       <span class="prix">sur devis</span>
     </a>
-    <a class="circuit" href="services.html#eclairage">
+    <a class="circuit" href="services.html#eclairage" style="--i:3">
       <span class="num">C4</span>
       <h3>Éclairage et domotique</h3>
       <p>Spots, rubans LED, variateurs, volets pilotés. Des scénarios simples que toute la famille comprend.</p>
       <span class="prix"><span>à partir de</span>180 €</span>
     </a>
-    <a class="circuit" href="services.html#borne">
+    <a class="circuit" href="services.html#borne" style="--i:4">
       <span class="num">C5</span>
       <h3>Borne de recharge IRVE</h3>
       <p>Wallbox 7 kW au garage ou sur le parking, avec la protection dédiée et le dossier pour la prime Advenir.</p>
       <span class="prix"><span>à partir de</span>1 190 €</span>
     </a>
-    <a class="circuit" href="services.html#pros">
+    <a class="circuit" href="services.html#pros" style="--i:5">
       <span class="num">C6</span>
       <h3>Petits professionnels</h3>
       <p>Commerces, ateliers, cabinets : extension de tableau, triphasé, éclairage de vitrine, vérifications.</p>
@@ -253,7 +349,7 @@
 <footer class="pied">
   <div class="wrap">
     <div>
-      <a class="logo" href="index.html"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x="1" y="1" width="28" height="36" rx="3" fill="#15181D"/><rect x="9" y="7" width="12" height="15" rx="1.5" fill="#F3F1EC"/><rect x="9" y="7" width="12" height="7" rx="1.5" fill="#1C4C9C"/><rect x="6" y="28" width="18" height="3" fill="#E6C014"/><rect x="10" y="28" width="3" height="3" fill="#2F8A3C"/><rect x="17" y="28" width="3" height="3" fill="#2F8A3C"/></svg><span><b>Voltora</b><small>Électricité générale · Tarn</small></span></a>
+      <a class="logo" href="index.html"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x="1" y="1" width="28" height="36" rx="3" fill="#15181D" stroke="#4A505A" stroke-width="1.5"/><rect x="9" y="7" width="12" height="15" rx="1.5" fill="#F3F1EC"/><rect x="9" y="7" width="12" height="7" rx="1.5" fill="#1C4C9C"/><rect x="6" y="28" width="18" height="3" fill="#E6C014"/><rect x="10" y="28" width="3" height="3" fill="#2F8A3C"/><rect x="17" y="28" width="3" height="3" fill="#2F8A3C"/></svg><span><b>Voltora</b><small>Électricité générale · Tarn</small></span></a>
       <p style="margin-top:1.2rem;max-width:34ch">Électricien indépendant installé à Soual. Dépannage, mise aux normes et rénovation, chez les particuliers et les petits professionnels.</p>
     </div>
     <div>
