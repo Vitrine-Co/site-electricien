@@ -16,7 +16,7 @@
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
     $('#titre').textContent = n === 0 ? 'Plus rien ne marche ?' : n === 3 ? 'On y voit plus clair.' : 'Allumez, pour voir.';
-    $('#mot').textContent = n === 0 ? 'Vos voisins ont du courant ? Appelez-moi.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Trois interrupteurs, trois lumières. À vous.';
+    $('#mot').textContent = n === 0 ? 'Vos voisins ont du courant ? Appelez-moi.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : n === 2 ? 'Encore une.' : 'Encore deux.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
     a.href = n ? '#devis' : 'tel:+33639984127';
@@ -69,7 +69,7 @@
   const horaire = n => { const d = new Date(jour0 + n * 864e5); return ferie(d) ? null : heures[d.getUTCDay()]; };
   const dit = m => `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 : ''}`;
   const auj = horaire(0);
-  if (auj && minute >= auj[0] && minute < auj[1]) $('#statut').textContent = `Joignable aujourd’hui jusqu’à ${dit(auj[1])}`;
+  if (auj && minute >= auj[0] && minute < auj[1]) document.documentElement.classList.add('ouvert'), $('#statut').textContent = `Joignable aujourd’hui jusqu’à ${dit(auj[1])}`;
   else {
     let n = auj && minute < auj[0] ? 0 : 1;
     while (!horaire(n)) n++;
@@ -94,6 +94,7 @@
     besoin: v => v ? '' : 'Choisissez un besoin, ou « Autre chose ».',
     commune: v => v ? '' : 'Choisissez votre commune.',
     nom: v => v.trim() ? '' : 'Indiquez votre nom.',
+    mail: v => !v || /^\S+@\S+\.\S+$/.test(v) ? '' : 'Vérifiez l’adresse e-mail.',
     tel: v => /^(?:\+33|0033|0)[1-9]\d{8}$/.test(v.replace(/[\s.()-]/g, '')) ? '' : 'Indiquez un numéro à 10 chiffres.'
   };
   Object.keys(regles).forEach(id => $('#' + id).addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid') && !regles[id](e.target.value)) signaler(e.target, ''); }));
@@ -104,7 +105,7 @@
     const merci = document.createElement('div');
     merci.className = 'merci'; merci.tabIndex = -1; merci.id = 'merci';
     merci.innerHTML = '<h3>Votre demande est prête</h3><p></p><p>Démonstration : sur le vrai site, elle arriverait directement chez Julien, qui rappellerait sous deux heures, du lundi au samedi midi. Rien n’a été envoyé.</p><button class="bouton" type="button">Faire une autre demande</button>';
-    $('p', merci).textContent = `${$('#besoin').value}, ${$('#commune').value}.`;
+    $('p', merci).textContent = `${$('#besoin').value}, ${$('#commune').value}. ${$('#nom').value.trim()}, ${$('#tel').value.trim()}.`;
     $('button', merci).addEventListener('click', () => { merci.remove(); form.hidden = false; form.reset(); $('#besoin').focus(); });
     form.hidden = true; form.after(merci); merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'center' });
   });
