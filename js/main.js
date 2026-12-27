@@ -3,17 +3,20 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* ---- Interrupteurs : chaque bouton commande un calque de lumière ; tout éteint = site de nuit ---- */
+  const ou = $('#ou'), trajet = () => +ou.selectedOptions[0].dataset.d;
+  const nb = n => n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') + '\u00a0€';
   const boutons = $$('.commande .inter'), general = $('#general');
   const allume = b => b.getAttribute('aria-checked') === 'true';
   const regler = (b, on) => { b.setAttribute('aria-checked', on); $(`.lum[data-l=${b.dataset.l}]`).classList.toggle('on', on); };
   const maj = () => {
     const n = boutons.filter(allume).length;
     document.documentElement.classList.toggle('nuit', n === 0);
+    $('.pleine').classList.toggle('on', n === 3); // photo d'un seul tenant, plus fine que la somme des calques
     $('meta[name=theme-color]').content = n ? '#ffd94f' : '#1c2350';
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
     $('#titre').textContent = n === 0 ? 'Plus rien ne marche ?' : n === 3 ? 'On y voit plus clair.' : 'Allumez, pour voir.';
-    $('#mot').textContent = n === 0 ? 'Vos voisins ont du courant ? Alors appelez-moi.' : n === 3 ? 'Un point lumineux en plus chez vous : dès 180 €.' : 'Trois interrupteurs, trois lumières. À vous.';
+    $('#mot').textContent = n === 0 ? 'Vos voisins ont du courant ? Appelez-moi.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Trois interrupteurs, trois lumières. À vous.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
     a.href = n ? '#devis' : 'tel:+33639984127';
@@ -22,22 +25,21 @@
   general.addEventListener('click', () => { const on = !allume(general); boutons.forEach(b => regler(b, on)); maj(); });
 
   /* ---- Prix : départ + déplacement ---- */
-  const ou = $('#ou'), nb = n => n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') + '\u00a0€';
   const calculer = () => {
-    const d = +ou.selectedOptions[0].dataset.d, c = ou.value, chez = c === 'Une autre commune' ? 'dans les autres communes proches' : `à ${c}`;
+    const d = trajet(), c = ou.value, chez = c === 'Une autre commune' ? 'dans les autres communes proches' : `à ${c}`;
     $$('.tarif[data-p]').forEach(t => {
       const s = $('.prix', t), v = nb(+t.dataset.p + d);
       if ($('b', s).textContent === v) return;
       $('b', s).textContent = v; s.classList.remove('change'); void s.offsetWidth; s.classList.add('change');
     });
-    $('#trajet').textContent = d ? `Ces prix comprennent ${nb(d)} de déplacement ${chez}.` : `Le déplacement est offert ${chez}.`;
+    $('#trajet').textContent = !c ? 'Pour l’instant, les prix sont hors déplacement.' : d ? `Ces prix comprennent ${nb(d)} de déplacement ${chez}.` : `Le déplacement est offert ${chez}.`;
   };
-  ou.addEventListener('change', () => { calculer(); $('#commune').value = ou.value; signaler($('#commune'), ''); });
+  ou.addEventListener('change', () => { calculer(); maj(); $('#commune').value = ou.value; signaler($('#commune'), ''); });
   addEventListener('pageshow', calculer);
   $$('[data-besoin]').forEach(a => a.addEventListener('click', () => {
     if ($('#merci')) $('#merci button').click();
     $('#besoin').value = a.dataset.besoin; signaler($('#besoin'), '');
-    $('#commune').value = ou.value; signaler($('#commune'), '');
+    if (ou.value) { $('#commune').value = ou.value; signaler($('#commune'), ''); }
   }));
 
   /* ---- Avant / après ---- */
@@ -80,6 +82,7 @@
   /* ---- Formulaire : démonstration, rien n'est envoyé ----
      Vrai site : action="https://formspree.io/f/…" method="POST" enctype="multipart/form-data" et un champ caché _gotcha. */
   const form = $('#form');
+  $('[type=submit]', form).disabled = false;
   function signaler(champ, msg) {
     const id = 'e-' + champ.id;
     let e = document.getElementById(id);
@@ -100,7 +103,7 @@
     if (faux.length) { $('#' + faux[0]).focus(); return; }
     const merci = document.createElement('div');
     merci.className = 'merci'; merci.tabIndex = -1; merci.id = 'merci';
-    merci.innerHTML = '<h3>Votre demande est prête</h3><p></p><p>Démonstration : sur le vrai site, elle arriverait directement chez Julien. Rien n’a été envoyé.</p><button class="bouton" type="button">Faire une autre demande</button>';
+    merci.innerHTML = '<h3>Votre demande est prête</h3><p></p><p>Démonstration : sur le vrai site, elle arriverait directement chez Julien, qui rappellerait sous deux heures, du lundi au samedi midi. Rien n’a été envoyé.</p><button class="bouton" type="button">Faire une autre demande</button>';
     $('p', merci).textContent = `${$('#besoin').value}, ${$('#commune').value}.`;
     $('button', merci).addEventListener('click', () => { merci.remove(); form.hidden = false; form.reset(); $('#besoin').focus(); });
     form.hidden = true; form.after(merci); merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'center' });
