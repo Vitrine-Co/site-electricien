@@ -7,20 +7,21 @@
   const nb = n => n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') + '\u00a0€';
   const boutons = $$('.commande .inter'), general = $('#general');
   const allume = b => b.getAttribute('aria-checked') === 'true';
-  const regler = (b, on) => { b.setAttribute('aria-checked', on); $(`.lum[data-l=${b.dataset.l}]`).classList.toggle('on', on); };
+  const regler = (b, on) => { b.setAttribute('aria-checked', on); $(`.lum[data-l=${b.dataset.l}]`).classList.toggle('on', on); $(`.plaque [data-l=${b.dataset.l}]`).classList.toggle('vu', on); };
   const maj = () => {
     const n = boutons.filter(allume).length;
     document.documentElement.classList.toggle('nuit', n === 0);
     $('.pleine').classList.toggle('on', n === 3); // photo d'un seul tenant, plus fine que la somme des calques
-    $('meta[name=theme-color]').content = n ? '#ffd94f' : '#1c2350';
+    $('meta[name=theme-color]').content = n ? '#e9bf4d' : '#1b2338';
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
-    $('#titre').textContent = n === 0 ? 'Plus rien ne marche ?' : n === 3 ? 'On y voit plus clair.' : 'Allumez, pour voir.';
-    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : n === 2 ? 'Encore une.' : 'Encore deux.';
+    $('#titre').textContent = n ? 'Électricien à Soual' : 'Plus de courant ?';
+    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Ces interrupteurs commandent la cuisine.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
     a.href = n ? '#devis' : 'tel:+33639984127';
   };
+  boutons.forEach(b => regler(b, allume(b)));
   boutons.forEach(b => b.addEventListener('click', () => { regler(b, !allume(b)); maj(); }));
   general.addEventListener('click', () => { const on = !allume(general); boutons.forEach(b => regler(b, on)); maj(); });
 
