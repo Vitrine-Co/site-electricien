@@ -1,130 +1,108 @@
-/* VOLTORA — scripts du site (vanilla, sans dépendance) */
-document.documentElement.classList.add('js');
-
-/* ---------- Menu mobile ---------- */
+/* Voltora : interrupteurs, prix par commune, avant/après, horaires, formulaire de démonstration */
 (() => {
-  const btn = document.querySelector('.burger');
-  const nav = document.getElementById('menu');
-  const voile = document.querySelector('.voile');
-  if (!btn || !nav) return;
-  const basculer = (ouvrir) => {
-    btn.setAttribute('aria-expanded', String(ouvrir));
-    btn.setAttribute('aria-label', ouvrir ? 'Fermer le menu' : 'Ouvrir le menu');
-    nav.classList.toggle('ouvert', ouvrir);
-    voile && voile.classList.toggle('ouvert', ouvrir);
-    document.documentElement.style.overflow = ouvrir ? 'hidden' : '';
-  };
-  btn.addEventListener('click', () => basculer(btn.getAttribute('aria-expanded') !== 'true'));
-  voile && voile.addEventListener('click', () => basculer(false));
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => basculer(false)));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('ouvert')) { basculer(false); btn.focus(); } });
-  window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) basculer(false); });
-})();
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-/* ---------- Défilement doux pour les ancres internes ---------- */
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const id = a.getAttribute('href');
-    if (id.length < 2) return;
-    const cible = document.querySelector(id);
-    if (!cible) return;
+  /* ---- Interrupteurs : chaque bouton commande un calque de lumière ; tout éteint = site de nuit ---- */
+  const boutons = $$('.commande .inter'), general = $('#general');
+  const allume = b => b.getAttribute('aria-checked') === 'true';
+  const regler = (b, on) => { b.setAttribute('aria-checked', on); $(`.lum[data-l=${b.dataset.l}]`).classList.toggle('on', on); };
+  const maj = () => {
+    const n = boutons.filter(allume).length;
+    document.documentElement.classList.toggle('nuit', n === 0);
+    $('meta[name=theme-color]').content = n ? '#ffd94f' : '#1c2350';
+    general.setAttribute('aria-checked', n > 0);
+    $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
+    $('#titre').textContent = n === 0 ? 'Plus rien ne marche ?' : n === 3 ? 'On y voit plus clair.' : 'Allumez, pour voir.';
+    $('#mot').textContent = n === 0 ? 'Vos voisins ont du courant ? Alors appelez-moi.' : n === 3 ? 'Un point lumineux en plus chez vous : dès 180 €.' : 'Trois interrupteurs, trois lumières. À vous.';
+    const a = $('#action');
+    a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
+    a.href = n ? '#devis' : 'tel:+33639984127';
+  };
+  boutons.forEach(b => b.addEventListener('click', () => { regler(b, !allume(b)); maj(); }));
+  general.addEventListener('click', () => { const on = !allume(general); boutons.forEach(b => regler(b, on)); maj(); });
+
+  /* ---- Prix : départ + déplacement ---- */
+  const ou = $('#ou'), nb = n => n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') + '\u00a0€';
+  const calculer = () => {
+    const d = +ou.selectedOptions[0].dataset.d, c = ou.value, chez = c === 'Une autre commune' ? 'dans les autres communes proches' : `à ${c}`;
+    $$('.tarif[data-p]').forEach(t => {
+      const s = $('.prix', t), v = nb(+t.dataset.p + d);
+      if ($('b', s).textContent === v) return;
+      $('b', s).textContent = v; s.classList.remove('change'); void s.offsetWidth; s.classList.add('change');
+    });
+    $('#trajet').textContent = d ? `Ces prix comprennent ${nb(d)} de déplacement ${chez}.` : `Le déplacement est offert ${chez}.`;
+  };
+  ou.addEventListener('change', () => { calculer(); $('#commune').value = ou.value; signaler($('#commune'), ''); });
+  addEventListener('pageshow', calculer);
+  $$('[data-besoin]').forEach(a => a.addEventListener('click', () => {
+    if ($('#merci')) $('#merci button').click();
+    $('#besoin').value = a.dataset.besoin; signaler($('#besoin'), '');
+    $('#commune').value = ou.value; signaler($('#commune'), '');
+  }));
+
+  /* ---- Avant / après ---- */
+  const curseur = $('.compare input');
+  curseur.addEventListener('input', () => $('#compare').style.setProperty('--x', curseur.value + '%'));
+
+  /* ---- Menu ---- */
+  const menu = $('.menu');
+  $$('a', menu).forEach(a => a.addEventListener('click', () => { menu.open = false; }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+
+  /* ---- Horaires, à l'heure française, jours fériés compris ---- */
+  const semaine = [450, 1110], heures = [null, semaine, semaine, semaine, semaine, semaine, [480, 720]];
+  const jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const ferie = d => {
+    const a = d.getUTCFullYear();
+    if (['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25'].includes(`${d.getUTCMonth() + 1}-${d.getUTCDate()}`)) return true;
+    const c = Math.floor(a / 100), g = a % 19, h = (c - (c >> 2) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+    const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+    const l = i - (a + (a >> 2) + i + 2 - c + (c >> 2)) % 7, m = 3 + Math.floor((l + 40) / 44);
+    const paques = Date.UTC(a, m - 1, l + 28 - 31 * (m >> 2));
+    return [1, 39, 50].some(n => paques + n * 864e5 === d.getTime());
+  };
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, +x.value]));
+  const jour0 = Date.UTC(p.year, p.month - 1, p.day), minute = p.hour * 60 + p.minute;
+  const horaire = n => { const d = new Date(jour0 + n * 864e5); return ferie(d) ? null : heures[d.getUTCDay()]; };
+  const dit = m => `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 : ''}`;
+  const auj = horaire(0);
+  if (auj && minute >= auj[0] && minute < auj[1]) $('#statut').textContent = `Joignable aujourd’hui jusqu’à ${dit(auj[1])}`;
+  else {
+    let n = auj && minute < auj[0] ? 0 : 1;
+    while (!horaire(n)) n++;
+    $('#statut').textContent = `Joignable ${n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : jours[new Date(jour0 + n * 864e5).getUTCDay()]} dès ${dit(horaire(n)[0])}`;
+  }
+  const ligne = $$('[data-j]').find(l => l.dataset.j.split(' ').includes(String(new Date(jour0).getUTCDay())));
+  ligne.classList.add('jour');
+  if (ferie(new Date(jour0))) $('td', ligne).textContent = 'fermé aujourd’hui (férié)';
+
+  /* ---- Formulaire : démonstration, rien n'est envoyé ----
+     Vrai site : action="https://formspree.io/f/…" method="POST" enctype="multipart/form-data" et un champ caché _gotcha. */
+  const form = $('#form');
+  function signaler(champ, msg) {
+    const id = 'e-' + champ.id;
+    let e = document.getElementById(id);
+    if (!msg) { if (e) e.remove(); champ.removeAttribute('aria-invalid'); champ.removeAttribute('aria-describedby'); return; }
+    if (!e) { e = document.createElement('p'); e.id = id; e.className = 'erreur'; champ.after(e); }
+    e.textContent = msg; champ.setAttribute('aria-invalid', 'true'); champ.setAttribute('aria-describedby', id);
+  }
+  const regles = {
+    besoin: v => v ? '' : 'Choisissez un besoin, ou « Autre chose ».',
+    commune: v => v ? '' : 'Choisissez votre commune.',
+    nom: v => v.trim() ? '' : 'Indiquez votre nom.',
+    tel: v => /^(?:\+33|0033|0)[1-9]\d{8}$/.test(v.replace(/[\s.()-]/g, '')) ? '' : 'Indiquez un numéro à 10 chiffres.'
+  };
+  Object.keys(regles).forEach(id => $('#' + id).addEventListener('input', e => { if (e.target.hasAttribute('aria-invalid') && !regles[id](e.target.value)) signaler(e.target, ''); }));
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cible.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
-    history.replaceState(null, '', id);
-  });
-});
-
-/* ---------- Apparition douce au défilement ---------- */
-(() => {
-  const els = document.querySelectorAll('.apparait');
-  if (!('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('vu')); return; }
-  const io = new IntersectionObserver((entrees) => {
-    entrees.forEach(en => { if (en.isIntersecting) { en.target.classList.add('vu'); io.unobserve(en.target); } });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  els.forEach(el => io.observe(el));
-})();
-
-/* ---------- Comparateur avant / après ---------- */
-document.querySelectorAll('.compare').forEach(c => {
-  const r = c.querySelector('input[type="range"]');
-  if (!r) return;
-  const maj = () => c.style.setProperty('--pos', r.value + '%');
-  r.addEventListener('input', maj); maj();
-});
-
-/* ---------- Estimation indicative (page devis) ---------- */
-(() => {
-  const form = document.getElementById('form-devis');
-  const sortie = document.getElementById('estimation');
-  if (!form || !sortie) return;
-  const calc = () => {
-    const t = form.querySelector('input[name="intervention"]:checked');
-    const z = form.querySelector('select[name="commune"]');
-    if (!t) { sortie.textContent = '—'; return; }
-    const base = Number(t.dataset.base || 0);
-    const depl = z && z.value ? Number(z.selectedOptions[0].dataset.depl || 0) : 0;
-    if (!base) { sortie.textContent = 'Sur devis'; return; }
-    sortie.textContent = 'dès ' + (base + depl).toLocaleString('fr-FR') + ' € TTC';
-  };
-  form.addEventListener('change', calc); calc();
-})();
-
-/* ---------- Validation + envoi Formspree ---------- */
-(() => {
-  const form = document.getElementById('form-devis');
-  if (!form) return;
-  const retour = form.querySelector('.retour');
-  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-  const telOk = v => v.replace(/[\s.\-]/g, '').match(/^(\+33|0)[1-9]\d{8}$/);
-
-  const verifier = (champ) => {
-    const bloc = champ.closest('.champ'); if (!bloc) return true;
-    const msg = bloc.querySelector('.erreur');
-    let err = '';
-    const v = champ.value.trim();
-    if (champ.required && !v) err = 'Ce champ est nécessaire.';
-    else if (champ.type === 'email' && v && !emailOk(v)) err = 'Adresse e-mail incomplète (ex. nom@domaine.fr).';
-    else if (champ.type === 'tel' && v && !telOk(v)) err = 'Numéro à 10 chiffres (ex. 06 12 34 56 78).';
-    bloc.classList.toggle('invalide', !!err);
-    champ.setAttribute('aria-invalid', err ? 'true' : 'false');
-    if (msg) msg.textContent = err;
-    return !err;
-  };
-
-  form.querySelectorAll('input, select, textarea').forEach(ch => {
-    ch.addEventListener('blur', () => { if (ch.closest('.champ')) verifier(ch); });
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    retour.className = 'retour';
-    const champs = [...form.querySelectorAll('.champ input, .champ select, .champ textarea')];
-    const ok = champs.map(verifier).every(Boolean);
-    if (!ok) { const premier = form.querySelector('[aria-invalid="true"]'); premier && premier.focus(); return; }
-
-    const bouton = form.querySelector('button[type="submit"]');
-    // Site de démonstration : tant que l'identifiant Formspree n'est pas renseigné, on n'envoie rien.
-    if (form.action.includes('VOTRE_ID')) {
-      retour.className = 'retour ok';
-      retour.textContent = 'Démonstration : la demande n\u2019a pas été envoyée. Sur le site réel, elle arrive directement dans la boîte mail de l\u2019électricien.';
-      return;
-    }
-    bouton.disabled = true; bouton.textContent = 'Envoi…';
-    try {
-      const rep = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (!rep.ok) throw new Error();
-      form.reset();
-      retour.className = 'retour ok';
-      retour.textContent = 'Demande bien reçue. Je vous rappelle sous 24 h ouvrées (dans la journée pour une panne).';
-    } catch {
-      retour.className = 'retour ko';
-      retour.textContent = 'L\u2019envoi n\u2019a pas abouti. Appelez-moi directement au 06 39 98 41 27.';
-    } finally {
-      bouton.disabled = false; bouton.textContent = 'Envoyer ma demande';
-    }
+    const faux = Object.keys(regles).filter(id => { const c = $('#' + id), m = regles[id](c.value); signaler(c, m); return m; });
+    if (faux.length) { $('#' + faux[0]).focus(); return; }
+    const merci = document.createElement('div');
+    merci.className = 'merci'; merci.tabIndex = -1; merci.id = 'merci';
+    merci.innerHTML = '<h3>Votre demande est prête</h3><p></p><p>Démonstration : sur le vrai site, elle arriverait directement chez Julien. Rien n’a été envoyé.</p><button class="bouton" type="button">Faire une autre demande</button>';
+    $('p', merci).textContent = `${$('#besoin').value}, ${$('#commune').value}.`;
+    $('button', merci).addEventListener('click', () => { merci.remove(); form.hidden = false; form.reset(); $('#besoin').focus(); });
+    form.hidden = true; form.after(merci); merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'center' });
   });
 })();
-
-/* ---------- Année du pied de page ---------- */
-document.querySelectorAll('[data-annee]').forEach(el => { el.textContent = new Date().getFullYear(); });
