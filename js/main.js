@@ -1,4 +1,4 @@
-/* Voltora : interrupteurs, prix par commune, avant/après, horaires, formulaire de démonstration */
+/* Voltora : interrupteurs, prix par commune, horaires, formulaire de démonstration */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -16,14 +16,18 @@
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
     $$('#titre span').forEach((e, i) => { e.textContent = (n ? ['Électricien', 'à Soual'] : ['Plus de', 'courant\u00a0?'])[i]; });
-    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Ces interrupteurs commandent la cuisine.';
+    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Essayez\u00a0: ils commandent la cuisine.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
     a.href = n ? '#devis' : 'tel:+33639984127';
   };
+  /* Les états cachés se chargent après le premier affichage, ou dès le premier appui */
+  const charger = () => $$('img[data-srcset]').forEach(i => { i.srcset = i.dataset.srcset; i.removeAttribute('data-srcset'); });
+  if (document.readyState === 'complete') charger(); else addEventListener('load', () => setTimeout(charger, 300));
+  $('.commande').addEventListener('pointerdown', charger);
   boutons.forEach(b => regler(b, allume(b)));
-  boutons.forEach(b => b.addEventListener('click', () => { regler(b, !allume(b)); maj(); }));
-  general.addEventListener('click', () => { const on = !allume(general); boutons.forEach(b => regler(b, on)); maj(); });
+  boutons.forEach(b => b.addEventListener('click', () => { charger(); regler(b, !allume(b)); maj(); }));
+  general.addEventListener('click', () => { charger(); const on = !allume(general); boutons.forEach(b => regler(b, on)); maj(); });
 
   /* ---- Prix : départ + déplacement ---- */
   const calculer = () => {
@@ -42,14 +46,6 @@
     $('#besoin').value = a.dataset.besoin; signaler($('#besoin'), '');
     if (ou.value) { $('#commune').value = ou.value; signaler($('#commune'), ''); }
   }));
-
-  /* ---- Avant / après ---- */
-  const curseur = $('.compare input');
-  curseur.addEventListener('input', () => {
-    $('#compare').style.setProperty('--x', curseur.value + '%');
-    $('.et-av').hidden = $('.illus').hidden = curseur.value < 34;
-    $('.et-ap').hidden = curseur.value > 66;
-  });
 
   /* ---- Menu ---- */
   const menu = $('.menu');
@@ -111,7 +107,7 @@
     merci.className = 'merci'; merci.tabIndex = -1; merci.id = 'merci';
     merci.innerHTML = '<h3>Démonstration : rien n’a été envoyé</h3><p></p><p>Sur le vrai site, votre demande arriverait directement chez Julien. Il vous rappellerait sous deux heures, du lundi au samedi midi, puis passerait voir. Le devis suivrait sous 48 heures.</p><button class="bouton" type="button">Faire une autre demande</button>';
     $('p', merci).textContent = `${$('#besoin').value}, ${$('#commune').value}. ${$('#nom').value.trim()}, ${$('#tel').value.trim()}.`;
-    $('button', merci).addEventListener('click', () => { merci.remove(); form.hidden = false; form.reset(); $('#besoin').focus(); });
-    form.hidden = true; form.after(merci); merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'center' });
+    $('button', merci).addEventListener('click', () => { merci.remove(); form.hidden = $('.d-form h2+p').hidden = false; form.reset(); $('#besoin').focus(); });
+    form.hidden = $('.d-form h2+p').hidden = true; form.after(merci); merci.focus({ preventScroll: true }); merci.scrollIntoView({ block: 'center' });
   });
 })();
