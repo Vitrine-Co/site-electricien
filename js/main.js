@@ -15,7 +15,7 @@
     $('meta[name=theme-color]').content = n ? '#e9bf4d' : '#1b2338';
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
-    $('#titre').textContent = n ? 'Électricien à Soual' : 'Plus de courant ?';
+    $$('#titre span').forEach((e, i) => { e.textContent = (n ? ['Électricien', 'à Soual'] : ['Plus de', 'courant\u00a0?'])[i]; });
     $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Ces interrupteurs commandent la cuisine.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
