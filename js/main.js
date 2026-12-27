@@ -16,7 +16,7 @@
     general.setAttribute('aria-checked', n > 0);
     $('.i-nom', general).textContent = n ? 'Pensez à éteindre en partant.' : 'Merci. Bonne nuit.';
     $$('#titre span').forEach((e, i) => { e.textContent = (n ? ['Électricien', 'à Soual'] : ['Plus de', 'courant\u00a0?'])[i]; });
-    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : 'Essayez\u00a0: ils commandent la cuisine.';
+    $('#mot').textContent = n === 0 ? document.documentElement.classList.contains('ouvert') ? 'Vos voisins ont du courant ? Appelez-moi.' : 'Laissez un message, je vous rappelle.' : n === 3 ? `Une lumière en plus${ou.value && ou.value !== 'Une autre commune' ? ' à ' + ou.value : ''} : dès ${nb(180 + trajet())}.` : n === 2 ? `Essayez : ${{ plafond: 'allumez le plafond', suspensions: 'allumez les suspensions', plan: 'éclairez les meubles' }[boutons.find(b => !allume(b)).dataset.l]}.` : 'Une seule lampe allumée. Essayez les autres.';
     const a = $('#action');
     a.textContent = n ? 'Demander un devis' : 'Appeler le 06 39 98 41 27';
     a.href = n ? '#devis' : 'tel:+33639984127';
